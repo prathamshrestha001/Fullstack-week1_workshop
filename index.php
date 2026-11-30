@@ -1,3 +1,38 @@
+<?php
+require_once 'functions.php';
+
+
+$featuredCourses = [
+    [
+        "title" => "HTML Fundamentals",
+        "description" => "Learn semantic structure, forms, links, images and multimedia.",
+        "image" => "https://cdn.dribbble.com/userupload/14399603/file/original-3dd1b2a09ca9217bd16f3be757b1877e.jpg?resize=1504x1122&vertical=center",
+        "alt" => "HTML5 badge with angle brackets",
+        "link" => "#html-module",
+        "category" => ["Level" => "Beginner", "Length" => "6 weeks", "Modules" => "6 modules", "Duration" => "8 hours"]
+    ],
+    [
+        "title" => "CSS Layouts",
+        "description" => "Master Flexbox, Grid, responsive design and media queries.",
+        "image" => "https://banner2.cleanpng.com/20180510/trw/kisspng-html-css-design-and-build-web-sites-web-develop-5af50c33d59ff9.681459051526008883875.jpg",
+        "alt" => "CSS3 badge with a paint brush",
+        "link" => "#css-module",
+        "category" => ["Level" => "Intermediate", "Length" => "8 weeks", "Modules" => "8 modules", "Duration" => "12 hours"]
+    ],
+    [
+        "title" => "JavaScript Basics",
+        "description" => "Variables, functions, the DOM and building interactive pages.",
+        "image" => "https://repository-images.githubusercontent.com/539560750/278d0bbf-6aaf-4f38-a18f-e328305bcd7b",
+        "alt" => "JavaScript badge with curly braces",
+        "link" => "#js-module",
+        "category" => ["Level" => "Beginner", "Length" => "10 weeks", "Modules" => "10 modules", "Duration" => "15 hours"]
+    ]
+];
+
+$beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+$courseSummaries = getCourseSummaries($featuredCourses);
+$totalWeeks      = getTotalWeeks($featuredCourses);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,42 +86,62 @@
         <p>Pick a course and follow the modules in order, or jump straight to the topic you need.</p>
 
         <div class="card-grid">
-          <article class="card">
-            <img src="https://cdn.dribbble.com/userupload/14399603/file/original-3dd1b2a09ca9217bd16f3be757b1877e.jpg?resize=1504x1122&vertical=center" alt="HTML5 badge with angle brackets">
-            <div class="card-body">
-              <h3>HTML Fundamentals</h3>
-              <p>Learn semantic structure, forms, links, images and multimedia.</p>
-              <ul class="tags">
-                <li>Beginner</li><li>6 modules</li><li>8 hours</li>
-              </ul>
-              <a href="#html-module">View syllabus</a>
-            </div>
-          </article>
+    <?php foreach ($featuredCourses as $course): ?>
+        <article class="card">
+            <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
 
-          <article class="card">
-            <img src="https://banner2.cleanpng.com/20180510/trw/kisspng-html-css-design-and-build-web-sites-web-develop-5af50c33d59ff9.681459051526008883875.jpg" alt="CSS3 badge with a paint brush">
             <div class="card-body">
-              <h3>CSS Layouts</h3>
-              <p>Master Flexbox, Grid, responsive design and media queries.</p>
-              <ul class="tags">
-                <li>Intermediate</li><li>8 modules</li><li>12 hours</li>
-              </ul>
-              <a href="#css-module">View syllabus</a>
-            </div>
-          </article>
+                <h3><?= $course["title"] ?></h3>
 
-          <article class="card">
-            <img src="https://repository-images.githubusercontent.com/539560750/278d0bbf-6aaf-4f38-a18f-e328305bcd7b" alt="JavaScript badge with curly braces">
-            <div class="card-body">
-              <h3>JavaScript Basics</h3>
-              <p>Variables, functions, the DOM and building interactive pages.</p>
-              <ul class="tags">
-                <li>Beginner</li><li>10 modules</li><li>15 hours</li>
-              </ul>
-              <a href="#js-module">View syllabus</a>
+                <p><?= $course["description"] ?></p>
+
+                <ul class="tags">
+                    <li><?= $course["category"]["Level"] ?></li>
+                    <li><?= $course["category"]["Modules"] ?></li>
+                    <li><?= $course["category"]["Duration"] ?></li>
+                </ul>
+
+                <a href="<?= $course["link"] ?>">View syllabus</a>
             </div>
-          </article>
+        </article>
+    <?php endforeach; ?>
         </div>
+      </section>
+
+      <section id="beginner-courses" class="content-section">
+        <h2>Beginner Courses</h2>
+
+        <div class="card-grid">
+    <?php foreach ($beginnerCourses as $course): ?>
+        <article class="card">
+            <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+
+            <div class="card-body">
+                <h3><?= $course["title"] ?></h3>
+
+                <p><?= $course["description"] ?></p>
+
+                <ul class="tags">
+                    <li><?= $course["category"]["Level"] ?></li>
+                    <li><?= $course["category"]["Modules"] ?></li>
+                    <li><?= $course["category"]["Duration"] ?></li>
+                </ul>
+
+                <a href="<?= $course["link"] ?>">View syllabus</a>
+            </div>
+        </article>
+    <?php endforeach; ?>
+        </div>
+      </section>
+
+      <section id="course-summary" class="content-section">
+        <h2>Course at a glance</h2>
+        <ul>
+    <?php foreach ($courseSummaries as $summary): ?>
+          <li><?= $summary ?></li>
+    <?php endforeach; ?>
+        </ul>
+        <p>Total study time: <?= formatDuration($totalWeeks) ?></p>
       </section>
 
       <section id="tutorials" class="content-section">
