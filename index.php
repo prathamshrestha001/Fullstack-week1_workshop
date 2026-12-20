@@ -2,8 +2,15 @@
 require __DIR__ . '/connect.php';
 
 $search  = trim($_GET['q'] ?? '');
+$filter  = trim($_GET['filter'] ?? '');
 $page    = max(1, (int) ($_GET['page'] ?? 1));
 $perPage = 6;
+
+// Fixed safe list of allowed filter values (course code prefixes)
+$prefixes = ['NW', 'PR', 'DB', 'WD', 'ID', '5C', 'UP'];
+if (!in_array($filter, $prefixes, true)) {
+    $filter = '';
+}
 
 $where  = [];
 $params = [];
@@ -11,6 +18,11 @@ $params = [];
 if ($search !== '') {
     $where[] = '(c.CourseName LIKE :search OR c.CourseCode LIKE :search)';
     $params['search'] = '%' . $search . '%';
+}
+
+if ($filter !== '') {
+    $where[] = 'c.CourseCode LIKE :filter';
+    $params['filter'] = $filter . '%';
 }
 
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
@@ -36,7 +48,6 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $rows = $stmt->fetchAll();
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -89,47 +100,62 @@ $rows = $stmt->fetchAll();
       <section id="courses" class="content-section">
         <h2>Featured Courses</h2>
         <p>Pick a course and follow the modules in order, or jump straight to the topic you need.</p>
+
         <form method="get" action="index.php">
-  <input type="search" name="q" placeholder="Search by name or code"
-         value="<?= htmlspecialchars($search) ?>">
-  <button type="submit">Search</button>
-  <a href="index.php">Reset</a>
-</form>
+          <input type="search" name="q" placeholder="Search by name or code"
+                 value="<?= htmlspecialchars($search) ?>">
+
+          <select name="filter">
+            <option value="">All</option>
+            <?php foreach ($prefixes as $p): ?>
+              <option value="<?= htmlspecialchars($p) ?>"
+                <?= $filter === $p ? 'selected' : '' ?>>
+                <?= htmlspecialchars($p) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+
+          <button type="submit">Search</button>
+          <a href="index.php">Reset</a>
+        </form>
 
         <div class="card-grid">
-  <?php if (!$rows): ?>
-    <p>No records found.</p>
-  <?php endif; ?>
+          <?php if (!$rows): ?>
+            <p>No records found.</p>
+          <?php endif; ?>
 
-  <?php foreach ($rows as $row): ?>
-    <article class="card">
-      <?php if (!empty($row['MainImage'])): ?>
-        <img src="uploads/<?= rawurlencode($row['MainImage']) ?>" alt="">
-      <?php endif; ?>
+          <?php foreach ($rows as $row): ?>
+            <article class="card">
+              <?php if (!empty($row['MainImage'])): ?>
+                <img src="uploads/<?= rawurlencode($row['MainImage']) ?>" alt="">
+              <?php endif; ?>
 
-      <div class="card-body">
-  <h3><?= htmlspecialchars($row['CourseName']) ?></h3>
-  <p>Course code: <?= htmlspecialchars($row['CourseCode']) ?></p>
-  <a href="edit.php?id=<?= (int) $row['CourseID'] ?>">Edit</a>
-  <a href="delete.php?id=<?= (int) $row['CourseID'] ?>">Delete</a>
-</div>
-    </article>
-  <?php endforeach; ?>
-</div>
-<p>
-<?php
-for ($i = 1; $i <= $totalPages; $i++) {
-    $linkParams = ['page' => $i];
-    if ($search !== '') {
-        $linkParams['q'] = $search;
-    }
-    $url = 'index.php?' . http_build_query($linkParams);
-    echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
-}
-?>
-</p>
+              <div class="card-body">
+                <h3><?= htmlspecialchars($row['CourseName']) ?></h3>
+                <p>Course code: <?= htmlspecialchars($row['CourseCode']) ?></p>
+                <a href="edit.php?id=<?= (int) $row['CourseID'] ?>">Edit</a>
+                <a href="delete.php?id=<?= (int) $row['CourseID'] ?>">Delete</a>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
+
+        <p>
+        <?php
+        for ($i = 1; $i <= $totalPages; $i++) {
+            $linkParams = ['page' => $i];
+            if ($search !== '') {
+                $linkParams['q'] = $search;
+            }
+            if ($filter !== '') {
+                $linkParams['filter'] = $filter;
+            }
+            $url = 'index.php?' . http_build_query($linkParams);
+            echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+        }
+        ?>
+        </p>
       </section>
-
 
       <section id="tutorials" class="content-section">
         <h2>Study Materials &amp; Tutorials</h2>
