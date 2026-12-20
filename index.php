@@ -1,11 +1,38 @@
 <?php
 require __DIR__ . '/connect.php';
 
-$stmt = $pdo->prepare(
-    'SELECT CourseID, CourseCode, CourseName, MainImage
-     FROM Course
-     ORDER BY CourseID DESC'
-);
+$search  = trim($_GET['q'] ?? '');
+$page    = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 6;
+
+$where  = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = '(c.CourseName LIKE :search OR c.CourseCode LIKE :search)';
+    $params['search'] = '%' . $search . '%';
+}
+
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$fromSql  = ' FROM Course c';
+
+$count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+$count->execute($params);
+$totalRecords = (int) $count->fetchColumn();
+$totalPages   = max(1, (int) ceil($totalRecords / $perPage));
+$page         = min($page, $totalPages);
+$offset       = ($page - 1) * $perPage;
+
+$sql = 'SELECT c.CourseID, c.CourseCode, c.CourseName, c.MainImage'
+     . $fromSql . $whereSql
+     . ' ORDER BY c.CourseID DESC LIMIT :limit OFFSET :offset';
+
+$stmt = $pdo->prepare($sql);
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value);
+}
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $rows = $stmt->fetchAll();
 ?>
@@ -62,6 +89,12 @@ $rows = $stmt->fetchAll();
       <section id="courses" class="content-section">
         <h2>Featured Courses</h2>
         <p>Pick a course and follow the modules in order, or jump straight to the topic you need.</p>
+        <form method="get" action="index.php">
+  <input type="search" name="q" placeholder="Search by name or code"
+         value="<?= htmlspecialchars($search) ?>">
+  <button type="submit">Search</button>
+  <a href="index.php">Reset</a>
+</form>
 
         <div class="card-grid">
   <?php if (!$rows): ?>
@@ -83,6 +116,18 @@ $rows = $stmt->fetchAll();
     </article>
   <?php endforeach; ?>
 </div>
+<p>
+<?php
+for ($i = 1; $i <= $totalPages; $i++) {
+    $linkParams = ['page' => $i];
+    if ($search !== '') {
+        $linkParams['q'] = $search;
+    }
+    $url = 'index.php?' . http_build_query($linkParams);
+    echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+}
+?>
+</p>
       </section>
 
 
