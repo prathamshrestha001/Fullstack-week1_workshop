@@ -1,4 +1,5 @@
 <?php
+require 'auth_check.php';
 require __DIR__ . '/connect.php';
 
 $errors = [];

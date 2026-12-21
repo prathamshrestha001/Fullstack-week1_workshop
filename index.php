@@ -1,4 +1,5 @@
 <?php
+require 'session_config.php';
 require __DIR__ . '/connect.php';
 
 $search  = trim($_GET['q'] ?? '');
@@ -69,6 +70,7 @@ $rows = $stmt->fetchAll();
 
     <nav class="main-nav" aria-label="Main navigation">
       <ul>
+        <a href="logout.php">Logout</a>
         <li><a href="add.php">Add Course</a></li>
         <li><a href="#home">Home</a></li>
         <li><a href="#courses">Courses</a></li>
